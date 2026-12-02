@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="hi" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>New Target Computer Center Pidhi</title>
+
+  <!-- Google Fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <!-- Font Awesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <!-- PapaParse Library (CSV Parsing के लिए) -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.4.1/papaparse.min.js"></script>
+  <!-- html2canvas Library (PNG कार्ड डाउनलोड करने के लिए) -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/assudo/center/style.css" />
+</head>
+<body>
+
+  <!-- ================= CUSTOM TOAST & MODAL ================= -->
+  <div id="toastContainer" class="toast-container"></div>
+
+  <!-- Result / Preview Custom Popup Modal -->
+  <div id="resultModal" class="modal-overlay hidden">
+    <div class="modal-box">
+      <!-- डाउनलोड होने वाला मिनी कार्ड -->
+      <div id="downloadableCard" class="result-mini-card">
+        <div class="card-header">
+          <i class="fa-solid fa-graduation-cap"></i>
+          <h3 id="cardCenterName">Center Name</h3>
+          <span class="badge-quiz" id="cardButtonName">Quiz Name</span>
+        </div>
+        <div class="card-student-info">
+          <p><strong>छात्र:</strong> <span id="cardStudentName">-</span></p>
+          <p><strong>कोर्स:</strong> <span id="cardCourseName">-</span></p>
+        </div>
+        <div class="card-stats-grid">
+          <div class="stat-box total">
+            <span id="cardTotalQ">0</span>
+            <small>कुल प्रश्न</small>
+          </div>
+          <div class="stat-box correct">
+            <span id="cardCorrectQ">0</span>
+            <small>सही</small>
+          </div>
+          <div class="stat-box wrong">
+            <span id="cardWrongQ">0</span>
+            <small>गलत</small>
+          </div>
+          <div class="stat-box score">
+            <span id="cardScore">0/0</span>
+            <small>अंक</small>
+          </div>
+        </div>
+        <div class="card-footer-time" id="cardTimeTaken">समय: 00:00</div>
+      </div>
+
+      <!-- पॉपअप के 3 मुख्य बटन -->
+      <div class="modal-actions">
+        <button id="btnPreviewQuiz" class="btn btn-secondary">
+          <i class="fa-solid fa-eye"></i> Preview
+        </button>
+        <button id="btnDownloadCard" class="btn btn-primary">
+          <i class="fa-solid fa-download"></i> Download Card
+        </button>
+        <button id="btnCloseResultModal" class="btn btn-danger">
+          <i class="fa-solid fa-xmark"></i> Cancel
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- गलतियां और Facts देखने का Preview Modal -->
+  <div id="previewModal" class="modal-overlay hidden">
+    <div class="modal-box preview-box">
+      <div class="modal-top-bar">
+        <h3><i class="fa-solid fa-list-check"></i> प्रश्न और उत्तर समीक्षा (Preview)</h3>
+        <button id="btnClosePreview" class="icon-btn"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div id="previewListContainer" class="preview-list"></div>
+    </div>
+  </div>
+
+  <!-- ================= 1. LOGIN SCREEN ================= -->
+  <section id="loginSection" class="login-wrapper">
+    <div class="login-card">
+      <div class="login-icon">
+        <i class="fa-solid fa-user-shield"></i>
+      </div>
+      <h2>स्टूडेंट लॉगिन</h2>
+      <p class="subtitle">आगे बढ़ने के लिए अपनी जानकारी दर्ज करें</p>
+
+      <form id="loginForm">
+        <div class="input-group">
+          <label><i class="fa-solid fa-user"></i> User Name</label>
+          <input type="text" id="loginUsername" placeholder="अपना नाम लिखें" required />
+        </div>
+
+        <div class="input-group">
+          <label><i class="fa-solid fa-lock"></i> User Password</label>
+          <input type="password" id="loginPassword" placeholder="पासवर्ड डालें" required />
+        </div>
+
+        <div class="input-group">
+          <label><i class="fa-solid fa-book"></i> User Course</label>
+          <select id="loginCourse" required>
+            <option value="">-- कोर्स चुनें --</option>
+            <option value="ADCA">ADCA</option>
+            <option value="DCA">DCA</option>
+            <option value="TALLY">TALLY</option>
+            <option value="CCAA">CCAA</option>
+            <option value="ADV.EXCEL">ADV.EXCEL</option>
+          </select>
+        </div>
+
+        <button type="submit" id="loginSubmitBtn" class="btn btn-primary w-100">
+          <span>लॉगिन करें</span> <i class="fa-solid fa-arrow-right"></i>
+        </button>
+      </form>
+    </div>
+  </section>
+
+  <!-- ================= 2. MAIN APP SHELL ================= -->
+  <div id="appShell" class="app-shell hidden">
+    <!-- Top Header -->
+    <header class="top-header">
+      <div class="brand-info">
+        <i class="fa-solid fa-building-columns"></i>
+        <h1 id="headerCenterName">Loading Center...</h1>
+      </div>
+      <div class="header-controls">
+        <button id="soundToggleBtn" class="icon-btn" title="Click Sound On/Off">
+          <i class="fa-solid fa-volume-high"></i>
+        </button>
+        <button id="themeToggleBtn" class="icon-btn" title="Dark/Light Mode">
+          <i class="fa-solid fa-moon"></i>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Scrollable Content -->
+    <main class="main-content">
+
+      <!-- TAB 1: HOME -->
+      <section id="tabHome" class="tab-pane active">
+        <!-- Live Rank Leaderboard -->
+        <div class="section-card">
+          <div class="section-title">
+            <i class="fa-solid fa-trophy text-gold"></i>
+            <h3>लाइव रैंकिंग (GK Quiz Rank)</h3>
+          </div>
+          <div id="rankListContainer" class="rank-list">
+            <p class="loading-text">रैंकिंग लोड हो रही है...</p>
+          </div>
+        </div>
+
+        <!-- Center Offline Paper Marks Table -->
+        <div class="section-card">
+          <div class="section-title">
+            <i class="fa-solid fa-file-invoice text-primary"></i>
+            <h3 id="paperMarksTitle">पेपर परीक्षा परिणाम</h3>
+          </div>
+          <div class="table-responsive">
+            <table class="premium-table">
+              <thead>
+                <tr>
+                  <th>नाम</th>
+                  <th>कोर्स</th>
+                  <th>पूर्णांक</th>
+                  <th>प्राप्तांक</th>
+                  <th>प्रतिशत</th>
+                  <th>ग्रेड</th>
+                </tr>
+              </thead>
+              <tbody id="paperMarksBody">
+                <tr><td colspan="6" class="text-center">डेटा लोड हो रहा है...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Center Facilities (सबसे नीचे) -->
+        <div class="section-card facilities-card">
+          <div class="section-title">
+            <i class="fa-solid fa-star text-accent"></i>
+            <h3>सेंटर की सुविधाएं (Facilities)</h3>
+          </div>
+          <div id="facilitiesContainer" class="facilities-grid">
+            <p class="loading-text">सुविधाएं लोड हो रही हैं...</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 2: TEST -->
+      <section id="tabTest" class="tab-pane hidden">
+        <!-- Quiz Buttons List View -->
+        <div id="quizSelectionView">
+          <div class="section-card">
+            <div class="section-title">
+              <i class="fa-solid fa-laptop-code text-primary"></i>
+              <h3>उपलब्ध टेस्ट / क्विज़ (<span id="testCourseBadge">COURSE</span>)</h3>
+            </div>
+            <div id="quizButtonsGrid" class="quiz-buttons-grid"></div>
+          </div>
+        </div>
+
+        <!-- Active Quiz Engine View -->
+        <div id="activeQuizView" class="hidden">
+          <div class="quiz-top-bar">
+            <span id="activeQuizName" class="quiz-badge">Quiz</span>
+            <div class="timer-box">
+              <i class="fa-regular fa-clock"></i>
+              <span id="quizTimerDisplay">00:00</span>
+            </div>
+          </div>
+
+          <!-- Question Number Palette -->
+          <div id="questionPalette" class="question-palette"></div>
+
+          <!-- Current Question Card -->
+          <div class="question-card">
+            <h4 id="questionText">प्रश्न लोड हो रहा है...</h4>
+            <div id="optionsContainer" class="options-list"></div>
+          </div>
+
+          <!-- Navigation & Smart Submit -->
+          <div class="quiz-footer-nav">
+            <button id="prevQBtn" class="btn btn-secondary"><i class="fa-solid fa-chevron-left"></i> पिछला</button>
+            <button id="submitQuizBtn" class="btn btn-success hidden"><i class="fa-solid fa-paper-plane"></i> Submit Test</button>
+            <button id="nextQBtn" class="btn btn-primary">अगला <i class="fa-solid fa-chevron-right"></i></button>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 3: PROFILE -->
+      <section id="tabProfile" class="tab-pane hidden">
+        <div class="section-card profile-card">
+          <div class="avatar-wrapper">
+            <img id="profileImage" src="https://cdn-icons-png.flaticon.com/512/3135/3135715.png" alt="Profile" />
+            <label for="avatarUploadInput" class="avatar-edit-btn" title="फोटो बदलें">
+              <i class="fa-solid fa-camera"></i>
+            </label>
+            <input type="file" id="avatarUploadInput" accept="image/*" hidden />
+          </div>
+
+          <h2 id="profileUserName">Student Name</h2>
+          <span id="profileUserCourse" class="course-pill">COURSE</span>
+
+          <div class="profile-info-list">
+            <div class="info-row">
+              <span><i class="fa-solid fa-school"></i> सेंटर</span>
+              <strong id="profileCenterName">-</strong>
+            </div>
+            <div class="info-row">
+              <span><i class="fa-solid fa-volume-high"></i> क्लिक साउंड</span>
+              <strong id="profileSoundStatus">ON</strong>
+            </div>
+          </div>
+
+          <button id="logoutBtn" class="btn btn-danger w-100 mt-3">
+            <i class="fa-solid fa-right-from-bracket"></i> लॉगआउट करें
+          </button>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- Bottom 3-Tab Navigation -->
+    <nav class="bottom-nav">
+      <button class="nav-item active" data-target="tabHome">
+        <i class="fa-solid fa-house"></i>
+        <span>Home</span>
+      </button>
+      <button class="nav-item" data-target="tabTest">
+        <i class="fa-solid fa-file-pen"></i>
+        <span>Test</span>
+      </button>
+      <button class="nav-item" data-target="tabProfile">
+        <i class="fa-solid fa-user"></i>
+        <span>Profile</span>
+      </button>
+    </nav>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/gh/assudo/center/script.js"></script>
+</body>
+</html>
