@@ -455,3 +455,51 @@ body {
   font-size: 0.88rem;
   font-weight: 600;
 }
+
+/* छोटा, गोल और Responsive Back बटन */
+#backToTestsBtn,
+.back-circle-btn {
+  width: 38px;
+  height: 38px;
+  min-width: 38px;
+  min-height: 38px;
+  border-radius: 50%;
+  border: 1px solid var(--border, #e2e8f0);
+  background: var(--surface, #ffffff);
+  color: var(--text, #0f172a);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  font-size: 0.9rem;
+  cursor: pointer;
+  flex-shrink: 0;
+  box-shadow: 0 4px 12px rgba(15, 23, 42, 0.08);
+  transition: transform 0.18s ease, background 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+}
+
+#backToTestsBtn:hover,
+.back-circle-btn:hover {
+  background: var(--primary, #4f46e5);
+  border-color: var(--primary, #4f46e5);
+  color: #ffffff;
+  transform: scale(1.06);
+}
+
+#backToTestsBtn:active,
+.back-circle-btn:active {
+  transform: scale(0.95);
+}
+
+/* छोटी मोबाइल स्क्रीन के लिए थोड़ा और कॉम्पैक्ट */
+@media (max-width: 420px) {
+
+  #backToTestsBtn,
+  .back-circle-btn {
+    width: 34px;
+    height: 34px;
+    min-width: 34px;
+    min-height: 34px;
+    font-size: 0.82rem;
+  }
+}
