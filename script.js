@@ -633,3 +633,17 @@ window.addEventListener("DOMContentLoaded", () => {
     initializeAppShell();
   }
 });
+
+// टेस्ट बीच में छोड़कर वापस टेस्ट बटन स्क्रीन पर जाने के लिए
+function exitQuizToSelection() {
+  playClickSound();
+  clearInterval(appState.timerInterval);
+  appState.timerInterval = null;
+  appState.quizData = [];
+  appState.userAnswers = {};
+  appState.currentQIndex = 0;
+
+  document.getElementById("activeQuizView").classList.add("hidden");
+  document.getElementById("quizSelectionView").classList.remove("hidden");
+  showToast("आप टेस्ट लिस्ट स्क्रीन पर वापस आ गए हैं।");
+}
